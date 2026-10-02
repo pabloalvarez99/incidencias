@@ -7,11 +7,15 @@ cd "$(dirname "$0")/.."
 NOMBRE=${NOMBRE:-incidencias-db}
 UBICACION=${UBICACION:-ash}
 TIPO=${TIPO:-cpx11}
-IMAGEN=${IMAGEN:-debian-12}
+IMAGEN=${IMAGEN:-debian-13}
 LLAVE_PUB=${LLAVE_PUB:-$HOME/.ssh/id_ed25519.pub}
 
-if ! hcloud context active >/dev/null 2>&1; then
-  echo "Falta un contexto de hcloud. Corre: hcloud context create incidencias"
+for cmd in hcloud openssl pg_isready psql vercel; do
+  command -v "$cmd" >/dev/null || { echo "Falta $cmd en el PATH."; exit 2; }
+done
+
+if ! hcloud location list >/dev/null 2>&1; then
+  echo "hcloud no tiene un token válido. Corre: hcloud context create incidencias"
   exit 1
 fi
 
@@ -25,8 +29,10 @@ if hcloud server describe "$NOMBRE" >/dev/null 2>&1; then
   exit 1
 fi
 
-hcloud ssh-key describe incidencias >/dev/null 2>&1 \
-  || hcloud ssh-key create --name incidencias --public-key-from-file "$LLAVE_PUB"
+if ! hcloud ssh-key describe incidencias >/dev/null 2>&1; then
+  [ -f "$LLAVE_PUB" ] || { echo "No existe $LLAVE_PUB. Genera una con: ssh-keygen -t ed25519"; exit 1; }
+  hcloud ssh-key create --name incidencias --public-key-from-file "$LLAVE_PUB"
+fi
 
 if ! hcloud firewall describe incidencias-db >/dev/null 2>&1; then
   hcloud firewall create --name incidencias-db
@@ -43,8 +49,7 @@ sed "s|__CLAVE__|$CLAVE|g" scripts/cloud-init-postgres.yaml > "$USERDATA"
 
 hcloud server create --name "$NOMBRE" --type "$TIPO" --image "$IMAGEN" --location "$UBICACION" \
   --ssh-key incidencias --firewall incidencias-db --user-data-from-file "$USERDATA" \
-  --label app=incidencias
-hcloud server enable-backup "$NOMBRE"
+  --enable-backup --label app=incidencias
 
 IP=$(hcloud server ip "$NOMBRE")
 URL="postgres://incidencias:$CLAVE@$IP:5432/incidencias?sslmode=require"
@@ -54,9 +59,23 @@ grep -v '^DATABASE_URL=' .env.local > .env.local.tmp || true
 mv .env.local.tmp .env.local
 echo "DATABASE_URL=$URL" >> .env.local
 
-for entorno in production preview development; do
-  printf '%s' "$URL" | vercel env add DATABASE_URL "$entorno" --force >/dev/null
-done
+if ! printf '%s' "$URL" | vercel env add DATABASE_URL production,preview,development --type config --force --yes >/dev/null; then
+  echo "No pude subir DATABASE_URL a Vercel. Súbela a mano: vercel env add DATABASE_URL production,preview,development --type config --force"
+fi
 
-echo "Servidor $NOMBRE listo en $IP. Postgres tarda de 1 a 3 minutos en aceptar conexiones."
-echo "Después corre: scripts/migrate.sh"
+printf 'Servidor %s creado en %s. Esperando a que Postgres acepte conexiones' "$NOMBRE" "$IP"
+SECONDS=0
+until pg_isready -q -h "$IP" -p 5432 -t 5; do
+  if [ "$SECONDS" -ge 360 ]; then
+    echo
+    echo "Postgres no respondió en 6 minutos. Revisa con: ssh root@$IP cloud-init status --long"
+    echo "Cuando responda corre: scripts/migrate.sh"
+    exit 1
+  fi
+  printf '.'
+  sleep 5
+done
+echo " listo."
+
+scripts/migrate.sh
+psql "$URL" -c '\dt'

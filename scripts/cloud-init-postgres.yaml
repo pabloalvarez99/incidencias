@@ -1,0 +1,47 @@
+#cloud-config
+# Plantilla de aprovisionamiento del servidor Postgres de Incidencias (Debian 12 o 13 en Hetzner).
+# db-hetzner.sh sustituye el marcador de la contraseña del rol incidencias antes de subirla como user-data.
+package_update: true
+package_upgrade: true
+packages:
+  - postgresql
+  - unattended-upgrades
+  - cron
+
+write_files:
+  - path: /etc/apt/apt.conf.d/20auto-upgrades
+    content: |
+      APT::Periodic::Update-Package-Lists "1";
+      APT::Periodic::Unattended-Upgrade "1";
+  - path: /usr/local/bin/incidencias-pgdump
+    permissions: '0755'
+    content: |
+      #!/bin/sh
+      set -eu
+      destino=/var/backups/postgresql
+      pg_dump -Fc incidencias > "$destino/incidencias-$(date +%F).dump"
+      find "$destino" -name 'incidencias-*.dump' -mtime +7 -delete
+  - path: /etc/cron.d/incidencias-pgdump
+    content: |
+      30 3 * * * postgres /usr/local/bin/incidencias-pgdump
+
+runcmd:
+  - |
+    set -eu
+    version=$(find /etc/postgresql -mindepth 1 -maxdepth 1 -type d -printf '%f\n' | sort -n | tail -n 1)
+    conf=/etc/postgresql/$version/main
+    cat > "$conf/conf.d/incidencias.conf" <<'EOF'
+    listen_addresses = '*'
+    password_encryption = scram-sha-256
+    max_connections = 100
+    EOF
+    cat > "$conf/pg_hba.conf" <<'EOF'
+    local   all          all                      peer
+    hostssl incidencias  incidencias  0.0.0.0/0   scram-sha-256
+    hostssl incidencias  incidencias  ::/0        scram-sha-256
+    EOF
+    install -d -o postgres -g postgres -m 0700 /var/backups/postgresql
+    systemctl restart postgresql
+    runuser -u postgres -- psql -v ON_ERROR_STOP=1 \
+      -c "CREATE ROLE incidencias LOGIN PASSWORD '__CLAVE__'" \
+      -c "CREATE DATABASE incidencias OWNER incidencias"

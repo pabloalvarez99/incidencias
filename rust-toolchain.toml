@@ -1,0 +1,6 @@
+# Fija el toolchain para que Vercel compile con el mismo Rust que esta máquina.
+# El builder de Vercel trae rustc 1.92 por defecto y sqlx 0.9 exige 1.94 o más.
+[toolchain]
+channel = "stable"
+profile = "minimal"
+components = ["clippy", "rustfmt"]

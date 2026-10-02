@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Prueba de humo contra $BASE_URL: health, config, auth, crear, listar, cambiar estado y foto.
+# Prueba de humo contra $BASE_URL: health, config, auth, crear, listar, cambiar estado, foto, usuarios y sesión.
 # Uso: BASE_URL=https://incidencias.vercel.app scripts/smoke.sh   (toma PANEL_KEY de .env.local)
 set -uo pipefail
 cd "$(dirname "$0")/.."
@@ -87,6 +87,38 @@ espera "ticket sin foto da 404" 404 "$status"
 status=$(curl -s -o /tmp/smoke_body -w '%{http_code}' "$BASE_URL/api/no-existe")
 espera "ruta desconocida da 404 JSON" 404 "$status"
 espera "el 404 trae code" NO_ENCONTRADO "$(jq -r .code /tmp/smoke_body)"
+
+# Usuarios y sesiones. El correo es único por corrida; limpiar-pruebas.sh borra los @e2e.local.
+email="prueba-$(date +%s)@e2e.local"
+alta="{\"nombre\":\"PRUEBA-E2E\",\"email\":\"$email\",\"password\":\"clave-de-prueba\"}"
+status=$(curl -s -o /tmp/smoke_body -w '%{http_code}' -X POST "$BASE_URL/api/usuarios" -H 'Content-Type: application/json' -d "$alta")
+espera "crear usuario da 201" 201 "$status"
+token=$(jq -r .token /tmp/smoke_body)
+if [[ $token =~ ^[0-9a-f]{64}$ ]]; then ok "token de sesión de 64 hex"; else fallo "token raro '$token'"; fi
+espera "el usuario vuelve con su email" "$email" "$(jq -r .usuario.email /tmp/smoke_body)"
+espera "el usuario no expone el hash" null "$(jq -r '.usuario.password_hash' /tmp/smoke_body)"
+
+status=$(curl -s -o /tmp/smoke_body -w '%{http_code}' -X POST "$BASE_URL/api/usuarios" -H 'Content-Type: application/json' -d "$alta")
+espera "repetir el correo da 409" 409 "$status"
+espera "code EMAIL_EN_USO" EMAIL_EN_USO "$(jq -r .code /tmp/smoke_body)"
+
+status=$(curl -s -o /tmp/smoke_body -w '%{http_code}' -X POST "$BASE_URL/api/sesion" -H 'Content-Type: application/json' -d "{\"email\":\"$email\",\"password\":\"otra-clave-mala\"}")
+espera "sesión con password mala da 401" 401 "$status"
+espera "code CREDENCIALES_INVALIDAS" CREDENCIALES_INVALIDAS "$(jq -r .code /tmp/smoke_body)"
+
+status=$(curl -s -o /tmp/smoke_body -w '%{http_code}' -X POST "$BASE_URL/api/sesion" -H 'Content-Type: application/json' -d "{\"email\":\"$email\",\"password\":\"clave-de-prueba\"}")
+espera "sesión con password buena da 200" 200 "$status"
+
+status=$(curl -s -o /tmp/smoke_body -w '%{http_code}' "$BASE_URL/api/sesion" -H "Authorization: Bearer $token")
+espera "GET sesión con token da 200" 200 "$status"
+espera "la sesión es del usuario creado" "$email" "$(jq -r .email /tmp/smoke_body)"
+
+status=$(pedir GET /api/sesion)
+espera "GET sesión con PANEL_KEY da 200" 200 "$status"
+espera "la PANEL_KEY se presenta como panel" panel "$(jq -r .id /tmp/smoke_body)"
+
+status=$(curl -s -o /tmp/smoke_body -w '%{http_code}' "$BASE_URL/api/tickets" -H "Authorization: Bearer $token")
+espera "listar tickets con token de usuario da 200" 200 "$status"
 
 echo
 if [ "$fallos" -eq 0 ]; then

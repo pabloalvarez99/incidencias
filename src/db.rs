@@ -2,10 +2,14 @@
 // El pool se crea una vez por instancia, en la primera petición que lo necesita.
 use std::time::Duration;
 
+use chrono::{DateTime, Utc};
 use sqlx::postgres::{PgPool, PgPoolOptions};
 use uuid::Uuid;
 
 use crate::modelos::{Estado, NuevoTicket, TicketFila};
+use crate::usuarios::Usuario;
+
+const CODIGO_DUPLICADO: &str = "23505";
 
 // sqlx 0.9 solo acepta SQL estático, así que la lista de columnas se comparte con una macro.
 macro_rules! columnas {
@@ -125,4 +129,85 @@ pub async fn foto(pool: &PgPool, id: Uuid) -> Result<Option<(Vec<u8>, String)>, 
             mime.unwrap_or_else(|| "application/octet-stream".into()),
         )
     }))
+}
+
+/// Cierto cuando Postgres rechazó un INSERT por violar un UNIQUE (por ejemplo, email repetido).
+pub fn es_duplicado(err: &sqlx::Error) -> bool {
+    matches!(err, sqlx::Error::Database(db) if db.code().as_deref() == Some(CODIGO_DUPLICADO))
+}
+
+pub async fn contar_usuarios(pool: &PgPool) -> Result<i64, sqlx::Error> {
+    sqlx::query_scalar::<_, i64>("SELECT COUNT(*) FROM usuarios")
+        .fetch_one(pool)
+        .await
+}
+
+pub async fn crear_usuario(
+    pool: &PgPool,
+    nombre: &str,
+    email: &str,
+    password_hash: &str,
+    rol: &str,
+) -> Result<Usuario, sqlx::Error> {
+    sqlx::query_as::<_, Usuario>(
+        "INSERT INTO usuarios (nombre, email, password_hash, rol) VALUES ($1, $2, $3, $4) \
+         RETURNING id, nombre, email, rol",
+    )
+    .bind(nombre)
+    .bind(email)
+    .bind(password_hash)
+    .bind(rol)
+    .fetch_one(pool)
+    .await
+}
+
+/// Devuelve el usuario y su hash; el hash solo se usa para verificar y nunca sale de rutas.
+pub async fn buscar_usuario_por_email(
+    pool: &PgPool,
+    email: &str,
+) -> Result<Option<(Usuario, String)>, sqlx::Error> {
+    let fila = sqlx::query_as::<_, (Uuid, String, String, String, String)>(
+        "SELECT id, nombre, email, rol, password_hash FROM usuarios WHERE email = $1",
+    )
+    .bind(email)
+    .fetch_optional(pool)
+    .await?;
+    Ok(fila.map(|(id, nombre, email, rol, hash)| {
+        (
+            Usuario {
+                id,
+                nombre,
+                email,
+                rol,
+            },
+            hash,
+        )
+    }))
+}
+
+pub async fn crear_sesion(
+    pool: &PgPool,
+    token: &str,
+    usuario_id: Uuid,
+    expira_en: DateTime<Utc>,
+) -> Result<(), sqlx::Error> {
+    sqlx::query("INSERT INTO sesiones (token, usuario_id, expira_en) VALUES ($1, $2, $3)")
+        .bind(token)
+        .bind(usuario_id)
+        .bind(expira_en)
+        .execute(pool)
+        .await
+        .map(|_| ())
+}
+
+/// Solo sesiones vigentes: una expirada se comporta como si no existiera.
+pub async fn usuario_por_token(pool: &PgPool, token: &str) -> Result<Option<Usuario>, sqlx::Error> {
+    sqlx::query_as::<_, Usuario>(
+        "SELECT u.id, u.nombre, u.email, u.rol FROM sesiones s \
+         JOIN usuarios u ON u.id = s.usuario_id \
+         WHERE s.token = $1 AND s.expira_en > now()",
+    )
+    .bind(token)
+    .fetch_optional(pool)
+    .await
 }

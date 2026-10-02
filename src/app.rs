@@ -90,6 +90,11 @@ pub fn router_con(estado: AppState) -> Router {
         )
         .route("/api/tickets/{id}", patch(rutas::cambiar_estado))
         .route("/api/tickets/{id}/foto", get(rutas::foto))
+        .route("/api/usuarios", post(rutas::crear_usuario))
+        .route(
+            "/api/sesion",
+            post(rutas::iniciar_sesion).get(rutas::sesion_actual),
+        )
         .fallback(rutas::no_encontrado)
         .layer(DefaultBodyLimit::max(CUERPO_MAX_BYTES))
         .layer(middleware::from_fn(registrar_peticion))

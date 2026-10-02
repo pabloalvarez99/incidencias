@@ -6,6 +6,7 @@ import { Logo } from "@/components/Logo";
 import { Boton } from "@/components/ui";
 import { IconoActualizar } from "./Iconos";
 import type { Sesion } from "./usePanel";
+import { useUsuario } from "./useUsuario";
 
 interface Props {
   sesion: Exclude<Sesion, { fase: "sin_clave" }>;
@@ -22,6 +23,8 @@ function antiguedad(actualizadoEn: number, ahoraMs: number): string {
 export function BarraSuperior({ sesion, ahoraMs, alActualizar, alSalir }: Props) {
   const lista = sesion.fase === "lista" ? sesion : null;
   const girando = sesion.fase === "cargando" || (lista !== null && lista.refrescando);
+  // Nombre de quien entró con cuenta; con la clave compartida o si la consulta falla no se muestra nada.
+  const usuario = useUsuario(sesion.fase === "iniciando" ? null : sesion.clave);
 
   return (
     <header className="sticky top-0 z-10 border-b border-borde bg-fondo/85 backdrop-blur">
@@ -46,6 +49,11 @@ export function BarraSuperior({ sesion, ahoraMs, alActualizar, alSalir }: Props)
               <IconoActualizar tamano={18} className={girando ? "animate-spin" : ""} />
               <span className="hidden sm:inline">Actualizar</span>
             </Boton>
+            {usuario === null ? null : (
+              <span className="hidden max-w-40 truncate text-sm font-medium sm:inline-block" title={usuario.nombre}>
+                {usuario.nombre}
+              </span>
+            )}
             <Boton variante="fantasma" onClick={alSalir} className="px-3">
               Salir
             </Boton>

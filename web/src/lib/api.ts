@@ -340,3 +340,67 @@ export function cambiarEstado(clave: string, id: string, estado: EstadoId): Prom
 export function urlFoto(id: string): string {
   return `/api/tickets/${id}/foto`;
 }
+
+// Cuentas de usuario para el panel. El token de sesión viaja igual que la clave del panel
+// (Authorization: Bearer) y el servidor acepta cualquiera de los dos.
+export type RolUsuario = "admin" | "encargado";
+
+export interface Usuario {
+  id: string;
+  nombre: string;
+  email: string;
+  rol: RolUsuario;
+}
+
+export interface Sesion {
+  token: string;
+  usuario: Usuario;
+}
+
+export interface NuevoUsuario {
+  nombre: string;
+  email: string;
+  password: string;
+}
+
+export interface Credenciales {
+  email: string;
+  password: string;
+}
+
+function esRol(v: unknown): v is RolUsuario {
+  return v === "admin" || v === "encargado";
+}
+
+function parsearUsuario(u: unknown): Usuario | null {
+  if (!esObjeto(u)) return null;
+  const { id, nombre, email, rol } = u;
+  if (!esTexto(id) || !esTexto(nombre) || !esTexto(email) || !esRol(rol)) return null;
+  return { id, nombre, email, rol };
+}
+
+function parsearSesion(u: unknown): Sesion | null {
+  if (!esObjeto(u) || !esTexto(u.token)) return null;
+  const usuario = parsearUsuario(u.usuario);
+  return usuario ? { token: u.token, usuario } : null;
+}
+
+export function crearUsuario(nuevo: NuevoUsuario): Promise<Resultado<Sesion>> {
+  return pedir(
+    "/api/usuarios",
+    { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(nuevo) },
+    parsearSesion,
+  );
+}
+
+export function iniciarSesion(credenciales: Credenciales): Promise<Resultado<Sesion>> {
+  return pedir(
+    "/api/sesion",
+    { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(credenciales) },
+    parsearSesion,
+  );
+}
+
+export function obtenerSesion(token: string): Promise<Resultado<Usuario>> {
+  return pedir("/api/sesion", { headers: conClave(token), cache: "no-store" }, parsearUsuario);
+}

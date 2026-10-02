@@ -1,4 +1,6 @@
-// Pie de página sobre carbón, a continuación de la banda de cierre: logo, descriptor, sedes y año.
+// Pie de página sobre carbón, a continuación de la banda de cierre: logo, descriptor, sedes, año y
+// un acceso discreto para que los encargados creen su cuenta.
+import Link from "next/link";
 import { Logo } from "@/components/Logo";
 import { Contenedor } from "./Seccion";
 
@@ -14,6 +16,12 @@ export function Footer() {
         <div className="flex flex-col gap-2 text-sm md:items-end">
           <p>Chihuahua · Hermosillo · Guadalajara</p>
           <p>© {anio} MCH Mining Solution</p>
+          <Link
+            href="/registro"
+            className="inline-flex min-h-11 items-center rounded-chip text-pizarra-claro underline-offset-2 transition-colors duration-150 hover:text-humo hover:underline"
+          >
+            Crear cuenta de encargado
+          </Link>
         </div>
       </Contenedor>
     </footer>

@@ -1,0 +1,103 @@
+/* Tokens de diseño y estilos base. Tema claro por defecto, oscuro por prefers-color-scheme. */
+/* Las prioridades solo colorean pills y bordes; el acento es el único color de acción. */
+
+:root {
+  --fondo: #F6F2EA;
+  --superficie: #FFFCF7;
+  --borde: #E3DCCF;
+  --texto: #1B1813;
+  --texto-suave: #65605A;
+  --acento: #0E6B63;
+  --acento-texto: #FFFFFF;
+  --acento-suave: #E3F1EE;
+  --p-urgente: #B3261E;
+  --p-alta: #A84B08;
+  --p-media: #7A5E00;
+  --p-baja: #5E5A54;
+  --vencido-texto: #FFFFFF;
+
+  --fuente-titulo: "Fraunces", Georgia, serif;
+  --fuente-texto: "Inter", system-ui, -apple-system, sans-serif;
+  --fuente-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+  --radio: 12px;
+  --e1: 4px;
+  --e2: 8px;
+  --e3: 16px;
+  --e4: 24px;
+  --e5: 32px;
+  --e6: 48px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --fondo: #15130F;
+    --superficie: #1E1B16;
+    --borde: #332E27;
+    --texto: #F1ECE3;
+    --texto-suave: #A59D91;
+    --acento: #4CC2B4;
+    --acento-texto: #15130F;
+    --acento-suave: #1C302D;
+    --p-urgente: #F08C84;
+    --p-alta: #F2A65A;
+    --p-media: #E0B64B;
+    --p-baja: #A59D91;
+    --vencido-texto: #15130F;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  background: var(--fondo);
+  color: var(--texto);
+  font-family: var(--fuente-texto);
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--fuente-titulo);
+  font-weight: 600;
+  line-height: 1.15;
+  margin: 0;
+}
+
+.suave {
+  color: var(--texto-suave);
+}
+
+.proximamente {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: var(--e6) var(--e3);
+  display: grid;
+  gap: var(--e3);
+  min-height: 100dvh;
+  align-content: center;
+}
+
+.proximamente .marca {
+  margin: 0;
+  font-family: var(--fuente-titulo);
+  font-size: 20px;
+  color: var(--acento);
+}
+
+.proximamente h1 {
+  font-size: clamp(40px, 10vw, 72px);
+  font-variation-settings: "opsz" 144;
+}

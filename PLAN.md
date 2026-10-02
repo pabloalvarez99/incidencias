@@ -15,6 +15,12 @@ Pablo pidió estos cambios durante la Fase 0. Mandan sobre el prompt.
 5. `/pstack` no existe como skill en esta máquina. `/poteto-mode` sí, y es el que se siguió.
 6. Sin pooler no hay dos URLs de base de datos. Queda solo `DATABASE_URL`.
 7. `cargo add` resolvió `sqlx` 0.9.0, no 0.8. Se respeta lo que resolvió Cargo.
+8. El frontend ya no es HTML, CSS y JS sueltos en `public/`. Es una app Next.js 16 con React Three Fiber en `web/`, desplegada como un segundo proyecto de Vercel (`mch-incidencias`). Pablo pidió que el sitio parezca el sitio oficial de MCH, profesional y hermoso, con Next.js y Three.js, para impresionar al dueño de la empresa.
+9. La identidad ya no es neutra. Usa la marca MCH que documentó la investigación: naranja `#FE7500` como único acento, grises pizarra `#515559` y `#8B9094`, y la corona de broca de 8 segmentos del logo como objeto 3D del héroe. Fuentes Sora (títulos) e Inter (texto) servidas por `next/font`. El idioma es español de México con tuteo.
+10. El navegador habla con `/api/*` en el mismo origen del sitio y Next reenvía a la API en Rust con `rewrites` en `next.config.ts` leyendo `API_URL`. No hay CORS ni claves en el cliente.
+11. El equipo `dss` de Vercel protege todos los deployments con Vercel Authentication por defecto. Se desactivó en el proyecto `incidencias` (API) con la API de Vercel y se desactiva igual en `mch-incidencias`, porque los trabajadores y el proxy del frontend no pueden autenticarse.
+12. Para desarrollo local hay un Postgres en Docker (`incidencias-pg`, puerto 5433) y la API corre con `cargo run --example local` en `127.0.0.1:3001`. Vercel sigue siendo producción.
+13. `rust-toolchain.toml` fija `stable` porque el builder de Vercel traía rustc 1.92 y `sqlx` 0.9 exige 1.94.
 
 ## Decisiones
 
@@ -227,3 +233,7 @@ Rust, Vercel CLI y hcloud no estaban instalados al empezar. Rust entró con `rus
 - 2026-10-02. `sqlx` 0.9.0 porque es lo que resolvió `cargo add`.
 - 2026-10-02. Estados como enum cerrado y prioridades como datos del catálogo.
 - 2026-10-02. Tuteo neutro en vez de regionalismos chilenos, por el cliente mexicano.
+- 2026-10-02. Frontend en Next.js 16 + React Three Fiber en `web/`, proyecto Vercel `mch-incidencias`, marca MCH real. Pablo lo pidió para impresionar al dueño.
+- 2026-10-02. API en producción en `https://incidencias-dss11.vercel.app` (alias `incidencias-sepia`). Vercel Authentication desactivada en ambos proyectos con `vercel project protection disable <proyecto> --sso`.
+- 2026-10-02. Humo local en verde contra Postgres en Docker (25 comprobaciones). Producción responde `db: error` hasta que exista el servidor de Hetzner; falta el token.
+- 2026-10-02. `.vercelignore` excluye `web/` para que los deploys de la API no suban el frontend.

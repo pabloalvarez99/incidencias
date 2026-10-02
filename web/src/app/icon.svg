@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Favicon: corona de broca MCH (anillo gris de 8 segmentos y aro naranja) sobre fondo transparente.
+       Misma geometría que Corona en Logo.tsx, con trazos y huecos más gruesos para leerse a 16 px. -->
+  <circle cx="32" cy="32" r="21" fill="none" stroke="#515559" stroke-width="12" stroke-dasharray="12.4934 4" stroke-dashoffset="6.2467"/>
+  <circle cx="32" cy="32" r="11.5" fill="none" stroke="#fe7500" stroke-width="3"/>
+</svg>

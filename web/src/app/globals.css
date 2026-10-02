@@ -1,26 +1,138 @@
 @import "tailwindcss";
 
+/* Tokens de marca MCH. El naranja es el único color de acción; las prioridades solo colorean pills y bordes. */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+  --naranja: #fe7500;
+  --naranja-hover: #ff8a1f;
+  --carbon: #0f1012;
+  --grafito: #16181b;
+  --grafito-2: #1f2226;
+  --pizarra: #515559;
+  --pizarra-claro: #8b9094;
+  --humo: #c9ccce;
+  --marfil: #f5f3ef;
+  --blanco: #ffffff;
+  --tinta: #1b1d20;
+  --tinta-suave: #5b5f63;
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --fondo: var(--marfil);
+  --superficie: var(--blanco);
+  --superficie-2: #eeebe5;
+  --borde: #e2ded7;
+  --texto: var(--tinta);
+  --texto-suave: var(--tinta-suave);
+  --acento: var(--naranja);
+  --acento-texto: var(--tinta);
+  --acento-tinta: #a64b00;
+  --acento-suave: #fff1e6;
+
+  --p-urgente: #c8102e;
+  --p-alta: #a35a00;
+  --p-media: #2f5f9e;
+  --p-baja: #5b5f63;
+  --vencido-fondo: #c8102e;
+  --vencido-texto: #ffffff;
+  --logo-anillo: #515559;
+  --logo-texto: #515559;
+
+  --radio: 14px;
+  --radio-chip: 10px;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --fondo: var(--carbon);
+    --superficie: var(--grafito);
+    --superficie-2: var(--grafito-2);
+    --borde: #2a2e33;
+    --texto: #f2f0ec;
+    --texto-suave: #a3a8ad;
+    --acento-tinta: #ff9a3d;
+    --acento-suave: #2a1a0d;
+    --p-urgente: #ff7a85;
+    --p-alta: #f2b84b;
+    --p-media: #86b3f2;
+    --p-baja: #a0a5aa;
+    --vencido-fondo: #ff7a85;
+    --vencido-texto: #0f1012;
+    --logo-anillo: #a3a8ad;
+    --logo-texto: #a3a8ad;
   }
 }
 
+@theme inline {
+  --color-fondo: var(--fondo);
+  --color-superficie: var(--superficie);
+  --color-superficie-2: var(--superficie-2);
+  --color-borde: var(--borde);
+  --color-texto: var(--texto);
+  --color-texto-suave: var(--texto-suave);
+  --color-acento: var(--acento);
+  --color-acento-hover: var(--naranja-hover);
+  --color-acento-texto: var(--acento-texto);
+  --color-acento-tinta: var(--acento-tinta);
+  --color-acento-suave: var(--acento-suave);
+  --color-carbon: var(--carbon);
+  --color-grafito: var(--grafito);
+  --color-grafito-2: var(--grafito-2);
+  --color-pizarra: var(--pizarra);
+  --color-pizarra-claro: var(--pizarra-claro);
+  --color-humo: var(--humo);
+  --color-marfil: var(--marfil);
+  --color-p-urgente: var(--p-urgente);
+  --color-p-alta: var(--p-alta);
+  --color-p-media: var(--p-media);
+  --color-p-baja: var(--p-baja);
+  --color-vencido-fondo: var(--vencido-fondo);
+  --color-vencido-texto: var(--vencido-texto);
+  --font-display: var(--font-sora), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --radius-tarjeta: var(--radio);
+  --radius-chip: var(--radio-chip);
+}
+
+html {
+  color-scheme: light dark;
+  scroll-behavior: smooth;
+}
+
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--fondo);
+  color: var(--texto);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+:focus-visible {
+  outline: 2px solid var(--acento);
+  outline-offset: 2px;
+}
+
+::selection {
+  background: var(--acento);
+  color: var(--tinta);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

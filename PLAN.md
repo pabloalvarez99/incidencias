@@ -237,3 +237,5 @@ Rust, Vercel CLI y hcloud no estaban instalados al empezar. Rust entró con `rus
 - 2026-10-02. API en producción en `https://incidencias-dss11.vercel.app` (alias `incidencias-sepia`). Vercel Authentication desactivada en ambos proyectos con `vercel project protection disable <proyecto> --sso`.
 - 2026-10-02. Humo local en verde contra Postgres en Docker (25 comprobaciones). Producción responde `db: error` hasta que exista el servidor de Hetzner; falta el token.
 - 2026-10-02. `.vercelignore` excluye `web/` para que los deploys de la API no suban el frontend.
+- 2026-10-02. Servidor Postgres `incidencias-db` creado en Hetzner (ash, cpx11, Debian 13, PostgreSQL 17, backups). API en producción con `db: ok` y humo verde. Web en producción en `https://mch-incidencias.vercel.app`. Rama única `main`.
+- 2026-10-02. Cuentas de usuario por pedido de Pablo: `POST /api/usuarios`, `POST|GET /api/sesion`, contraseñas con argon2id, sesiones de 30 días, primer usuario es admin. La clave `PANEL_KEY` sigue valiendo como respaldo. Web con `/registro` e inicio de sesión en `/panel`.

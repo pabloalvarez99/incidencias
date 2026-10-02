@@ -133,7 +133,7 @@ mod tests {
             fila("alta", Estado::EnProceso, 3_000),
             fila("media", Estado::Abierto, 500),
             fila("media", Estado::Abierto, 50),
-            fila("urgente", Estado::Resuelto, 3_000),
+            fila("urgente", Estado::Resuelto, 3_001),
         ]
         .into_iter()
         .map(|f| al_panel(f, ahora(), &catalogo))
@@ -141,19 +141,21 @@ mod tests {
 
         ordenar(&mut tickets, &catalogo);
 
+        // Solo el "alta" de hace 3000 min está vencido (SLA 2880). El urgente resuelto nunca
+        // vence, pero ordena por prioridad y antigüedad: va antes que el urgente de hace 5 min.
         let folios: Vec<&str> = tickets.iter().map(|t| t.folio.as_str()).collect();
         assert_eq!(
             folios,
             vec![
                 "INC-3000",
+                "INC-3001",
                 "INC-0005",
-                "INC-3000",
                 "INC-0500",
                 "INC-0050",
                 "INC-10000"
             ]
         );
         assert!(tickets[0].vencido && tickets[0].prioridad == "alta");
-        assert!(!tickets[2].vencido && tickets[2].estado == Estado::Resuelto);
+        assert!(tickets[1].estado == Estado::Resuelto && !tickets[1].vencido);
     }
 }

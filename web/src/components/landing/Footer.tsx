@@ -14,8 +14,8 @@ export function Footer() {
           <p className="mt-4 text-[15px] text-humo">Especialistas en productos de perforación a diamante</p>
         </div>
         <div className="flex flex-col gap-2 text-sm md:items-end">
-          <p>Chihuahua · Hermosillo · Guadalajara</p>
-          <p>© {anio} MCH Mining Solution</p>
+          <p>Guadalajara · Chihuahua · Hermosillo</p>
+          <p>© {anio} MCH+ Mining Xperience</p>
           <Link
             href="/registro"
             className="inline-flex min-h-11 items-center rounded-chip text-pizarra-claro underline-offset-2 transition-colors duration-150 hover:text-humo hover:underline"

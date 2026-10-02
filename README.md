@@ -1,6 +1,6 @@
 # Incidencias
 
-Incidencias es el sistema de reportes internos de MCH Mining Solution. Un trabajador de cualquier sucursal reporta un problema desde el celular en menos de un minuto, y los encargados lo ven en un panel con plazo, responsable y estado.
+Incidencias es el sistema de reportes internos de MCH+ Mining Xperience (casa matriz en Guadalajara, sucursales en Chihuahua y Hermosillo). Un trabajador de cualquier sucursal reporta un problema desde el celular en menos de un minuto, y los encargados lo ven en un panel con plazo, responsable y estado.
 
 La primera parte de este documento es para quien usa el sistema. La segunda es para quien lo instala y lo mantiene.
 

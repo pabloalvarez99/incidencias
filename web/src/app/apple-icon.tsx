@@ -17,9 +17,11 @@ function punto(angulo: number): string {
   return `${x.toFixed(3)} ${y.toFixed(3)}`;
 }
 
-const ARCOS = Array.from({ length: SEGMENTOS }, (_, i) => {
-  const eje = (i * 2 * Math.PI) / SEGMENTOS;
-  return `M ${punto(eje - MEDIO_ARCO)} A ${RADIO} ${RADIO} 0 0 1 ${punto(eje + MEDIO_ARCO)}`;
+const GRISES = ["#8b9094", "#a0a4a7", "#b4b7ba", "#c6c9cb", "#d6d8d9", "#e3e4e5", "#eeeeef", "#f6f6f6"];
+
+const ARCOS = GRISES.map((color, i) => {
+  const eje = -Math.PI / 4 - (i * 2 * Math.PI) / SEGMENTOS;
+  return { color, d: `M ${punto(eje - MEDIO_ARCO)} A ${RADIO} ${RADIO} 0 0 1 ${punto(eje + MEDIO_ARCO)}` };
 });
 
 export default function Icon() {
@@ -36,10 +38,10 @@ export default function Icon() {
         }}
       >
         <svg width={152} height={152} viewBox="0 0 64 64">
-          {ARCOS.map((d) => (
-            <path key={d} d={d} fill="none" stroke="#515559" strokeWidth={11} />
+          {ARCOS.map(({ color, d }) => (
+            <path key={color} d={d} fill="none" stroke={color} strokeWidth={11} />
           ))}
-          <circle cx={CENTRO} cy={CENTRO} r={12} fill="none" stroke="#fe7500" strokeWidth={2} />
+          <path d="M 32 24 V 40 M 24 32 H 40" stroke="#ec7601" strokeWidth={4.5} strokeLinecap="round" />
         </svg>
       </div>
     ),

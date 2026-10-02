@@ -5,7 +5,7 @@ import { Pill, Tarjeta } from "@/components/ui";
 import { IconoPin, IconoTablero } from "./Iconos";
 import { Encabezado, Seccion } from "./Seccion";
 
-const MATRIZ = "Chihuahua";
+const MATRIZ = "Guadalajara";
 
 type Props = { sucursales: string[]; estados: EstadoCatalogo[] };
 

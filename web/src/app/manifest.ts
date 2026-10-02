@@ -4,10 +4,10 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "MCH Mining Solution · Incidencias",
+    name: "MCH+ Mining Xperience · Incidencias",
     short_name: "Incidencias",
     description:
-      "Sistema de incidencias de MCH Mining Solution. Reporta un problema desde tu celular en menos de un minuto y dale seguimiento.",
+      "Sistema de incidencias de MCH+ Mining Xperience. Reporta un problema desde tu celular en menos de un minuto y dale seguimiento.",
     start_url: "/",
     display: "standalone",
     background_color: "#0f1012",

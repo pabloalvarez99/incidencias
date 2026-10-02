@@ -2,7 +2,7 @@
 // a la derecha "MCH MINING SOLUTION", "Incidencias" y el lema, sobre carbón con un halo naranja tenue.
 import { ImageResponse } from "next/og";
 
-export const alt = "MCH Mining Solution · Incidencias";
+export const alt = "MCH+ Mining Xperience · Incidencias";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -18,9 +18,11 @@ function punto(angulo: number): string {
   return `${x.toFixed(3)} ${y.toFixed(3)}`;
 }
 
-const ARCOS = Array.from({ length: SEGMENTOS }, (_, i) => {
-  const eje = (i * 2 * Math.PI) / SEGMENTOS;
-  return `M ${punto(eje - MEDIO_ARCO)} A ${RADIO} ${RADIO} 0 0 1 ${punto(eje + MEDIO_ARCO)}`;
+const GRISES = ["#8b9094", "#a0a4a7", "#b4b7ba", "#c6c9cb", "#d6d8d9", "#e3e4e5", "#eeeeef", "#f6f6f6"];
+
+const ARCOS = GRISES.map((color, i) => {
+  const eje = -Math.PI / 4 - (i * 2 * Math.PI) / SEGMENTOS;
+  return { color, d: `M ${punto(eje - MEDIO_ARCO)} A ${RADIO} ${RADIO} 0 0 1 ${punto(eje + MEDIO_ARCO)}` };
 });
 
 const HALO =
@@ -42,10 +44,10 @@ export default function OpenGraphImage() {
         }}
       >
         <svg width={374} height={374} viewBox="4.5 4.5 55 55">
-          {ARCOS.map((d) => (
-            <path key={d} d={d} fill="none" stroke="#515559" strokeWidth={11} />
+          {ARCOS.map(({ color, d }) => (
+            <path key={color} d={d} fill="none" stroke={color} strokeWidth={11} />
           ))}
-          <circle cx={CENTRO} cy={CENTRO} r={12} fill="none" stroke="#fe7500" strokeWidth={1.5} />
+          <path d="M 32 25 V 39 M 25 32 H 39" stroke="#ec7601" strokeWidth={3.5} strokeLinecap="round" />
         </svg>
         <div style={{ display: "flex", flexDirection: "column", marginLeft: 80 }}>
           <div
@@ -57,7 +59,7 @@ export default function OpenGraphImage() {
               WebkitTextStrokeColor: "#fe7500",
             }}
           >
-            MCH MINING SOLUTION
+            MCH+ MINING XPERIENCE
           </div>
           <div
             style={{

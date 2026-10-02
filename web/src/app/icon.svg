@@ -1,6 +1,15 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <!-- Favicon: corona de broca MCH (anillo gris de 8 segmentos y aro naranja) sobre fondo transparente.
-       Misma geometría que Corona en Logo.tsx, con trazos y huecos más gruesos para leerse a 16 px. -->
-  <circle cx="32" cy="32" r="21" fill="none" stroke="#515559" stroke-width="12" stroke-dasharray="12.4934 4" stroke-dashoffset="6.2467"/>
-  <circle cx="32" cy="32" r="11.5" fill="none" stroke="#fe7500" stroke-width="3"/>
+  <!-- Favicon: corona MCH+ de 8 segmentos en degradado de grises sobre fondo transparente,
+       con el signo más naranja al centro para leerse a 16 px. -->
+  <g fill="none" stroke-width="12">
+    <path d="M 42.636 11.604 A 21 21 0 0 1 48.858 17.364" stroke="#4f5457"/>
+    <path d="M 27.879 11.413 A 21 21 0 0 1 36.121 11.413" stroke="#6e7275"/>
+    <path d="M 15.142 17.364 A 21 21 0 0 1 21.364 11.604" stroke="#8f9396"/>
+    <path d="M 11.413 36.121 A 21 21 0 0 1 11.413 27.879" stroke="#adb0b2"/>
+    <path d="M 21.364 52.396 A 21 21 0 0 1 15.142 46.636" stroke="#c3c5c7"/>
+    <path d="M 36.121 52.587 A 21 21 0 0 1 27.879 52.587" stroke="#d6d8d9"/>
+    <path d="M 48.858 46.636 A 21 21 0 0 1 42.636 52.396" stroke="#e4e5e6"/>
+    <path d="M 52.587 27.879 A 21 21 0 0 1 52.587 36.121" stroke="#eceded"/>
+  </g>
+  <path d="M 32 24 V 40 M 24 32 H 40" stroke="#ec7601" stroke-width="5" stroke-linecap="round"/>
 </svg>

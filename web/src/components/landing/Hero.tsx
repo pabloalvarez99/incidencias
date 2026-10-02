@@ -46,7 +46,7 @@ export function Hero({ totalSucursales }: { totalSucursales: number }) {
         <div className="grid items-center gap-14 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-12">
           <div>
             <p className="text-sm font-semibold uppercase tracking-[0.16em] text-acento">
-              MCH Mining Solution · Incidencias
+              MCH+ Mining Xperience · Incidencias
             </p>
             <h1 className="mt-5 text-[clamp(2.5rem,7vw,4.5rem)] leading-[1.02] font-bold tracking-[-0.03em] text-marfil">
               Reporta un problema en menos de un minuto.

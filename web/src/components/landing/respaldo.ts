@@ -4,10 +4,10 @@ import type { Catalogo } from "@/lib/api";
 
 export const CATALOGO_RESPALDO: Catalogo = {
   negocio: {
-    nombre: "MCH Mining Solution",
+    nombre: "MCH+ Mining Xperience",
     lema: "Reporta un problema en menos de un minuto",
   },
-  sucursales: ["Chihuahua", "Hermosillo", "Guadalajara"],
+  sucursales: ["Guadalajara", "Chihuahua", "Hermosillo"],
   categorias: [
     { id: "pedidos", label: "Pedidos y logística", icono: "caja", responsable: "Jefe de Logística" },
     { id: "maquinaria", label: "Maquinaria y equipos", icono: "engranaje", responsable: "Jefe de Taller" },

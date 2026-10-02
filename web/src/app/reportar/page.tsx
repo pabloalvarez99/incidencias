@@ -11,7 +11,7 @@ export default function PaginaReportar() {
     <div className="flex flex-1 flex-col">
       <header className="border-b border-borde bg-superficie">
         <div className="mx-auto flex w-full max-w-2xl items-center justify-between px-4 py-3 md:px-6">
-          <Link href="/" aria-label="MCH Mining Solution, ir al inicio" className="inline-flex rounded-chip">
+          <Link href="/" aria-label="MCH+ Mining Xperience, ir al inicio" className="inline-flex rounded-chip">
             <Logo alto={32} />
           </Link>
           <span className="text-sm font-medium text-texto-suave">Incidencias</span>

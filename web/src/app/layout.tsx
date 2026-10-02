@@ -17,11 +17,11 @@ const inter = Inter({
 
 export const metadata: Metadata = {
   title: {
-    default: "MCH Mining Solution · Incidencias",
-    template: "%s · MCH Mining Solution",
+    default: "MCH+ Mining Xperience · Incidencias",
+    template: "%s · MCH+ Mining Xperience",
   },
   description:
-    "Sistema de incidencias de MCH Mining Solution. Reporta un problema desde tu celular en menos de un minuto y dale seguimiento desde el panel.",
+    "Sistema de incidencias de MCH+ Mining Xperience. Reporta un problema desde tu celular en menos de un minuto y dale seguimiento desde el panel.",
   robots: { index: false, follow: false },
 };
 
